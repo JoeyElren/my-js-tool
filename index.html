@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>my-js-tool · GitHub 验证</title>
+<style>
+  :root{
+    --bg:#080a0e;
+    --card:rgba(17,21,28,.82);
+    --line:rgba(255,255,255,.075);
+    --text:#e9eef6;
+    --muted:#8a94a6;
+    --blue:#4c8dff;
+    --green:#3fb950;
+    --danger:#f85149;
+    --radius:24px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;align-items:center;justify-content:center;
+    padding:26px 18px;
+    overflow-x:hidden;
+  }
+  .glow{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+  .g1{width:520px;height:520px;background:rgba(76,141,255,.15);top:-230px;left:-170px}
+  .g2{width:460px;height:460px;background:rgba(63,185,80,.10);bottom:-210px;right:-150px}
+
+  .shell{position:relative;z-index:1;width:100%;max-width:600px}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:46px 40px 40px;
+    backdrop-filter:blur(22px);
+    -webkit-backdrop-filter:blur(22px);
+    box-shadow:0 22px 56px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
+    text-align:center;
+    animation:rise .5s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hide{display:none!important}
+
+  h1{font-size:27px;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+  h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
+  .lead{font-size:14px;line-height:1.75;color:var(--muted);max-width:390px;margin:0 auto}
+
+  .brand{
+    width:58px;height:58px;margin:0 auto 20px;
+    display:flex;align-items:center;justify-content:center;
+    border-radius:17px;
+    background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
+    border:1px solid var(--line);
+  }
+  .brand svg{width:29px;height:29px;fill:#e9eef6}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    font-family:inherit;font-size:15px;font-weight:600;line-height:1;
+    border:none;border-radius:12px;cursor:pointer;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s;
+    text-decoration:none;
+  }
+  .btn svg{width:17px;height:17px;fill:currentColor;flex:none}
+
+  .btn-primary{
+    width:100%;padding:15px 20px;margin-top:26px;
+    background:#f2f5f9;color:#0b0f16;
+    box-shadow:0 8px 24px -8px rgba(242,245,249,.32);
+  }
+  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 15px 32px -10px rgba(242,245,249,.45)}
+  .btn-primary:active{transform:translateY(0)}
+  .btn-primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+
+  .btn-ghost{
+    width:100%;padding:13px 20px;margin-top:12px;
+    background:rgba(255,255,255,.055);
+    color:var(--text);
+    border:1px solid var(--line);
+  }
+  .btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+
+  .btn-mini{
+    padding:0 16px;height:46px;flex:none;
+    background:rgba(255,255,255,.07);color:var(--text);
+    border:1px solid var(--line);border-radius:12px;font-size:13.5px;
+  }
+  .btn-mini:hover{background:rgba(255,255,255,.13)}
+
+  .back{
+    display:block;width:auto;margin:-14px 0 18px -6px;
+    background:none;border:none;color:var(--muted);
+    font-family:inherit;font-size:13px;cursor:pointer;padding:6px;
+  }
+  .back:hover{color:var(--text)}
+
+  .steps{
+    text-align:left;font-size:13.5px;line-height:1.85;color:var(--muted);
+    margin:18px 0 20px;padding-left:20px;
+  }
+  .steps li{margin-bottom:9px}
+  .steps li::marker{color:var(--muted);font-weight:600}
+  .steps b{color:var(--text);font-weight:600}
+  code{
+    font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    font-size:12.5px;
+    background:rgba(255,255,255,.075);
+    padding:2px 6px;border-radius:5px;color:#9ecbff;
+  }
+
+  .field{display:flex;gap:9px;margin-top:16px}
+  .field input{
+    flex:1;min-width:0;height:46px;padding:0 15px;
+    background:rgba(0,0,0,.35);
+    border:1px solid var(--line);border-radius:12px;
+    color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:13.5px;outline:none;
+    transition:border-color .18s,box-shadow .18s;
+  }
+  .field input::placeholder{color:#5d6673;font-family:inherit}
+  .field input:focus{border-color:rgba(76,141,255,.6);box-shadow:0 0 0 3px rgba(76,141,255,.14)}
+
+  .err{color:var(--danger);font-size:13px;line-height:1.6;margin-top:12px;min-height:18px}
+
+  .avatar-ring{
+    width:88px;height:88px;margin:0 auto 18px;padding:3px;border-radius:50%;
+    background:conic-gradient(from 140deg,#4c8dff,#3fb950,#4c8dff);
+    box-shadow:0 14px 34px -12px rgba(76,141,255,.55);
+  }
+  .avatar-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#11151c}
+
+  .handle{
+    display:inline-block;font-size:14px;color:var(--blue);
+    text-decoration:none;margin-top:2px;
+  }
+  .handle:hover{text-decoration:underline}
+  .bio{font-size:13.5px;line-height:1.65;color:var(--muted);margin:12px auto 0;max-width:400px}
+
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);
+    gap:1px;margin:24px 0 4px;
+    background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+  }
+  .stats div{background:#0d1117;padding:15px 8px}
+  .stats b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
+  .stats span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
+
+  .repos{margin-top:24px;text-align:left}
+  .repos-head{
+    font-size:11.5px;font-weight:600;letter-spacing:.06em;
+    color:var(--muted);text-transform:uppercase;margin-bottom:4px;
+  }
+  .repo{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:12px 2px;border-top:1px solid rgba(255,255,255,.055);
+    text-decoration:none;color:var(--text);
+    transition:padding-left .18s;
+  }
+  .repo:hover{padding-left:6px}
+  .repo-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .repo-meta{display:flex;align-items:center;gap:12px;flex:none;font-size:12px;color:var(--muted)}
+  .lang{width:8px;height:8px;border-radius:50%;background:#4c8dff;display:inline-block;margin-right:5px;vertical-align:middle}
+  .star{color:#e3b341;font-weight:600}
+  .empty{font-size:13px;color:var(--muted);padding:14px 2px 2px}
+
+  .spinner{
+    width:30px;height:30px;margin:8px auto 18px;
+    border:2.5px solid rgba(255,255,255,.12);
+    border-top-color:var(--blue);border-radius:50%;
+    animation:spin .75s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .muted{font-size:13.5px;color:var(--muted);line-height:1.7}
+
+  .err-icon{
+    width:46px;height:46px;margin:0 auto 16px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.32);
+    color:var(--danger);font-size:22px;font-weight:700;
+  }
+
+  .foot{
+    font-size:11.5px;line-height:1.75;color:#5d6673;
+    text-align:center;margin-top:18px;padding:0 10px;
+  }
+
+  @media (max-width:520px){
+    .card{padding:36px 24px 32px;border-radius:20px}
+    h1{font-size:23px}
+    .stats b{font-size:17px}
+    .field{flex-direction:column}
+    .btn-mini{height:42px}
+  }
+</style>
+</head>
+<body>
+<div class="glow g1"></div>
+<div class="glow g2"></div>
+
+<main class="shell">
+  <section class="card">
+
+    <div class="view" id="v-loading">
+      <div class="spinner"></div>
+      <p class="muted">正在检查登录状态…</p>
+    </div>
+
+    <div class="view hide" id="v-login">
+      <div class="brand">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </div>
+      <h1>my-js-tool</h1>
+      <p class="lead">用你的 GitHub 账号验证身份。页面只读取公开资料和最近仓库，不会修改任何东西。</p>
+      <button class="btn btn-primary" id="btnLogin">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        使用 GitHub 登录
+      </button>
+    </div>
+
+    <div class="view hide" id="v-paste">
+      <button class="back" id="btnBack">← 返回</button>
+      <h2>三步完成验证</h2>
+      <ol class="steps">
+        <li>点下面的按钮，GitHub 会打开创建令牌页，权限已经预选 <code>read:user</code>。</li>
+        <li>滑到底点 <b>Generate token</b>，复制以 <code>ghp_</code> 开头的那串。</li>
+        <li>回到这里粘贴，点验证。</li>
+      </ol>
+      <a class="btn btn-ghost" id="btnCreate" target="_blank" rel="noopener">打开 GitHub 创建令牌 →</a>
+      <div class="field">
+        <input id="tokenInput" type="password" placeholder="粘贴你的令牌 ghp_…" autocomplete="off" spellcheck="false">
+        <button class="btn btn-mini" id="btnPaste">粘贴</button>
+      </div>
+      <button class="btn btn-primary" id="btnVerify">验证并登录</button>
+      <div class="err" id="pasteErr"></div>
+    </div>
+
+    <div class="view hide" id="v-user">
+      <div class="avatar-ring"><img id="avatar" alt=""></div>
+      <h2 id="uName"></h2>
+      <a class="handle" id="uLogin" target="_blank" rel="noopener"></a>
+      <p class="bio hide" id="uBio"></p>
+
+      <div class="stats">
+        <div><b id="sRepos">–</b><span>公开仓库</span></div>
+        <div><b id="sFollowers">–</b><span>关注者</span></div>
+        <div><b id="sFollowing">–</b><span>正在关注</span></div>
+      </div>
+
+      <div class="repos">
+        <div class="repos-head">最近更新的仓库</div>
+        <div id="repoList"></div>
+      </div>
+
+      <button class="btn btn-ghost" id="btnLogout">退出登录</button>
+    </div>
+
+    <div class="view hide" id="v-error">
+      <div class="err-icon">!</div>
+      <h2>出了点问题</h2>
+      <p class="muted" id="errMsg"></p>
+      <button class="btn btn-ghost" id="btnReset">重新开始</button>
+    </div>
+
+  </section>
+
+  <p class="foot" id="foot"></p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==============================================================
+     配置
+     --------------------------------------------------------------
+     OAUTH_BACKEND 留空 → 纯静态令牌模式，不需要任何服务器。
+     OAUTH_BACKEND 填地址 → 标准 OAuth 模式，需要 api/ 那套跑起来。
+     ============================================================== */
+  var OAUTH_BACKEND = '';
+
+  var K_TOKEN = 'mjt_gh_token';
+  var K_JWT = 'mjt_jwt';
+  var CREATE_URL = 'https://github.com/settings/tokens/new?scopes=read:user&description=my-js-tool';
+
+  function $(id) { return document.getElementById(id); }
+
+  var views = {
+    loading: $('v-loading'),
+    login: $('v-login'),
+    paste: $('v-paste'),
+    user: $('v-user'),
+    error: $('v-error')
+  };
+
+  function show(name) {
+    for (var k in views) {
+      if (views.hasOwnProperty(k)) views[k].classList.toggle('hide', k !== name);
+    }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtNum(n) {
+    if (n == null) return '–';
+    n = Number(n);
+    if (!isFinite(n)) return '–';
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+    if (n >= 10000) return Math.round(n / 1000) + 'k';
+    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+    return String(n);
+  }
+
+  function ghGet(url, token) {
+    return fetch(url, {
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json'
+      }
+    }).then(function (r) {
+      if (r.status === 401) throw new Error('令牌无效或已被撤销');
+      if (r.status === 403) throw new Error('GitHub 拒绝了请求，可能权限不足或触发限流');
+      if (r.status === 404) throw new Error('GitHub 返回 404');
+      if (!r.ok) throw new Error('GitHub 返回 ' + r.status);
+      return r.json();
+    });
+  }
+
+  function fetchProfile(token) {
+    return ghGet('https://api.github.com/user', token).then(function (user) {
+      return ghGet('https://api.github.com/user/repos?per_page=100&sort=pushed', token)
+        .then(function (list) {
+          var repos = Array.isArray(list) ? list : [];
+          repos = repos
+            .filter(function (r) { return !r.fork; })
+            .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); })
+            .slice(0, 5);
+          return { user: user, repos: repos };
+        })
+        .catch(function () {
+          return { user: user, repos: [] };
+        });
+    });
+  }
+
+  function renderUser(user, repos) {
+    $('avatar').src = user.avatar_url;
+    $('avatar').alt = user.login || 'avatar';
+    $('uName').textContent = user.name || user.login;
+    $('uLogin').textContent = '@' + user.login;
+    $('uLogin').href = user.html_url;
+
+    var bio = $('uBio');
+    bio.textContent = user.bio || '';
+    bio.classList.toggle('hide', !user.bio);
+
+    $('sRepos').textContent = fmtNum(user.public_repos);
+    $('sFollowers').textContent = fmtNum(user.followers);
+    $('sFollowing').textContent = fmtNum(user.following);
+
+    var box = $('repoList');
+    if (!repos || !repos.length) {
+      box.innerHTML = '<p class="empty">还没有公开仓库</p>';
+    } else {
+      box.innerHTML = repos.map(function (r) {
+        return '<a class="repo" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' +
+          '<span class="repo-name">' + esc(r.name) + '</span>' +
+          '<span class="repo-meta">' +
+          (r.language ? '<span><i class="lang"></i>' + esc(r.language) + '</span>' : '') +
+          '<span class="star">★ ' + fmtNum(r.stargazers_count || 0) + '</span>' +
+          '</span></a>';
+      }).join('');
+    }
+
+    show('user');
+  }
+
+  function fail(msg) {
+    $('errMsg').textContent = msg || '未知错误';
+    show('error');
+  }
+
+  function boot() {
+    $('foot').textContent = OAUTH_BACKEND
+      ? '标准 OAuth 模式 · 令牌交换由你自己的后端完成'
+      : '令牌只存在当前标签页里，关闭即失效，不会经过任何服务器';
+
+    if (OAUTH_BACKEND) return bootOAuth();
+
+    var saved = sessionStorage.getItem(K_TOKEN);
+    if (!saved) return show('login');
+
+    fetchProfile(saved).then(function (d) {
+      renderUser(d.user, d.repos);
+    }).catch(function () {
+      sessionStorage.removeItem(K_TOKEN);
+      show('login');
+    });
+  }
+
+  function bootOAuth() {
+    var url = new URL(location.href);
+    var ticket = url.searchParams.get('ticket');
+
+    if (ticket) {
+      url.searchParams.delete('ticket');
+      history.replaceState({}, '', url.pathname + url.search + url.hash);
+
+      fetch(OAUTH_BACKEND + '/api/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket: ticket })
+      }).then(function (r) {
+        return r.json().then(function (d) {
+          if (!r.ok) throw new Error(d.error || '登录失败');
+          return d;
+        });
+      }).then(function (d) {
+        localStorage.setItem(K_JWT, d.token);
+        renderUser(d.user, d.repos || []);
+      }).catch(function (e) {
+        fail(e.message);
+      });
+      return;
+    }
+
+    var jwt = localStorage.getItem(K_JWT);
+    if (!jwt) return show('login');
+
+    fetch(OAUTH_BACKEND + '/api/me', {
+      headers: { Authorization: 'Bearer ' + jwt }
+    }).then(function (r) {
+      if (r.status === 401) {
+        localStorage.removeItem(K_JWT);
+        show('login');
+        throw new Error('__logged_out__');
+      }
+      return r.json();
+    }).then(function (d) {
+      renderUser(d.user, d.repos || []);
+    }).catch(function (e) {
+      if (e.message !== '__logged_out__') {
+        localStorage.removeItem(K_JWT);
+        show('login');
+      }
+    });
+  }
+
+  $('btnLogin').addEventListener('click', function () {
+    if (OAUTH_BACKEND) {
+      location.href = OAUTH_BACKEND + '/auth/github';
+      return;
+    }
+    $('pasteErr').textContent = '';
+    window.open(CREATE_URL, '_blank', 'noopener');
+    show('paste');
+  });
+
+  $('btnBack').addEventListener('click', function () { show('login'); });
+
+  $('btnCreate').addEventListener('click', function (e) {
+    e.preventDefault();
+    window.open(CREATE_URL, '_blank', 'noopener');
+  });
+
+  $('btnPaste').addEventListener('click', function () {
+    var err = $('pasteErr');
+    err.textContent = '';
+    if (!navigator.clipboard || !navigator.clipboard.readText) {
+      err.textContent = '浏览器不支持读取剪贴板，请手动粘贴';
+      return;
+    }
+    navigator.clipboard.readText().then(function (t) {
+      if (t) {
+        $('tokenInput').value = t.trim();
+      } else {
+        err.textContent = '剪贴板是空的';
+      }
+    }).catch(function () {
+      err.textContent = '没有剪贴板权限，请手动粘贴（Ctrl+V）';
+    });
+  });
+
+  $('btnVerify').addEventListener('click', function () {
+    var token = $('tokenInput').value.trim();
+    var err = $('pasteErr');
+    var btn = $('btnVerify');
+    err.textContent = '';
+
+    if (!token) {
+      err.textContent = '先粘贴令牌';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = '验证中…';
+
+    fetchProfile(token).then(function (d) {
+      sessionStorage.setItem(K_TOKEN, token);
+      renderUser(d.user, d.repos);
+    }).catch(function (e) {
+      err.textContent = e.message;
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '验证并登录';
+    });
+  });
+
+  $('btnLogout').addEventListener('click', function () {
+    sessionStorage.removeItem(K_TOKEN);
+    localStorage.removeItem(K_JWT);
+    $('tokenInput').value = '';
+    show('login');
+  });
+
+  $('btnReset').addEventListener('click', function () {
+    sessionStorage.removeItem(K_TOKEN);
+    localStorage.removeItem(K_JWT);
+    location.reload();
+  });
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

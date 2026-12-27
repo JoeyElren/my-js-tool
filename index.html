@@ -3,18 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>my-js-tool · GitHub 验证</title>
+<title>my-js-tool · 开发者小工具箱</title>
+<meta name="description" content="纯前端的 JavaScript 开发者工具箱：JSON 格式化与校验、Base64、URL 编解码、时间戳转换、UUID 生成。所有计算在浏览器本地完成。">
 <style>
   :root{
     --bg:#080a0e;
-    --card:rgba(17,21,28,.82);
-    --line:rgba(255,255,255,.075);
+    --panel:#0e1219;
+    --panel2:#11161f;
+    --line:rgba(255,255,255,.08);
     --text:#e9eef6;
     --muted:#8a94a6;
     --blue:#4c8dff;
     --green:#3fb950;
     --danger:#f85149;
-    --radius:24px;
+    --warn:#e3b341;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -23,179 +25,136 @@
     color:var(--text);
     font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Segoe UI",system-ui,-apple-system,sans-serif;
     -webkit-font-smoothing:antialiased;
-    display:flex;align-items:center;justify-content:center;
-    padding:26px 18px;
-    overflow-x:hidden;
   }
-  .glow{position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
-  .g1{width:520px;height:520px;background:rgba(76,141,255,.15);top:-230px;left:-170px}
-  .g2{width:460px;height:460px;background:rgba(63,185,80,.10);bottom:-210px;right:-150px}
+  .glow{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0}
+  .g1{width:520px;height:520px;background:rgba(76,141,255,.13);top:-240px;left:-180px}
+  .g2{width:440px;height:440px;background:rgba(63,185,80,.09);bottom:-220px;right:-160px}
 
-  .shell{position:relative;z-index:1;width:100%;max-width:600px}
+  .wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:34px 20px 60px}
 
-  .card{
-    background:var(--card);
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:46px 40px 40px;
-    backdrop-filter:blur(22px);
-    -webkit-backdrop-filter:blur(22px);
-    box-shadow:0 22px 56px -34px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.05);
-    text-align:center;
-    animation:rise .5s cubic-bezier(.2,.8,.2,1);
-  }
-  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  .hide{display:none!important}
-
-  h1{font-size:27px;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
-  h2{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-bottom:10px}
-  .lead{font-size:14px;line-height:1.75;color:var(--muted);max-width:390px;margin:0 auto}
-
-  .brand{
-    width:58px;height:58px;margin:0 auto 20px;
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{
+    width:40px;height:40px;border-radius:12px;flex:none;
     display:flex;align-items:center;justify-content:center;
-    border-radius:17px;
-    background:linear-gradient(160deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
+    background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
     border:1px solid var(--line);
   }
-  .brand svg{width:29px;height:29px;fill:#e9eef6}
+  .mark svg{width:21px;height:21px;fill:#e9eef6}
+  h1{font-size:20px;font-weight:700;letter-spacing:-.01em}
+  .tagline{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+  .account{display:flex;align-items:center;gap:9px}
+  .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+  .who img{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(76,141,255,.5)}
 
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:9px;
-    font-family:inherit;font-size:15px;font-weight:600;line-height:1;
-    border:none;border-radius:12px;cursor:pointer;
-    transition:transform .18s ease,box-shadow .18s ease,background .18s ease,opacity .18s;
-    text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    font-family:inherit;font-size:13px;font-weight:600;
+    border:1px solid var(--line);border-radius:9px;
+    background:rgba(255,255,255,.055);color:var(--text);
+    padding:9px 14px;cursor:pointer;
+    transition:background .16s,transform .16s,border-color .16s;
+    white-space:nowrap;
   }
-  .btn svg{width:17px;height:17px;fill:currentColor;flex:none}
+  .btn:hover{background:rgba(255,255,255,.105);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn:disabled{opacity:.5;cursor:default;transform:none}
+  .btn svg{width:15px;height:15px;fill:currentColor}
+  .btn-accent{background:#f2f5f9;color:#0b0f16;border-color:transparent}
+  .btn-accent:hover{background:#fff}
 
-  .btn-primary{
-    width:100%;padding:15px 20px;margin-top:26px;
-    background:#f2f5f9;color:#0b0f16;
-    box-shadow:0 8px 24px -8px rgba(242,245,249,.32);
+  nav.tabs{
+    display:flex;gap:4px;margin:26px 0 0;
+    border-bottom:1px solid var(--line);
+    overflow-x:auto;scrollbar-width:none;
   }
-  .btn-primary:hover{transform:translateY(-1px);box-shadow:0 15px 32px -10px rgba(242,245,249,.45)}
-  .btn-primary:active{transform:translateY(0)}
-  .btn-primary:disabled{opacity:.55;cursor:default;transform:none;box-shadow:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    font-family:inherit;font-size:13.5px;font-weight:600;
+    color:var(--muted);background:none;border:none;cursor:pointer;
+    padding:11px 15px;border-bottom:2px solid transparent;
+    white-space:nowrap;transition:color .16s,border-color .16s;
+  }
+  nav.tabs button:hover{color:var(--text)}
+  nav.tabs button.on{color:var(--text);border-bottom-color:var(--blue)}
 
-  .btn-ghost{
-    width:100%;padding:13px 20px;margin-top:12px;
-    background:rgba(255,255,255,.055);
-    color:var(--text);
-    border:1px solid var(--line);
-  }
-  .btn-ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
+  section.pane{display:none;padding-top:22px}
+  section.pane.on{display:block;animation:fade .22s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-  .btn-mini{
-    padding:0 16px;height:46px;flex:none;
-    background:rgba(255,255,255,.07);color:var(--text);
-    border:1px solid var(--line);border-radius:12px;font-size:13.5px;
-  }
-  .btn-mini:hover{background:rgba(255,255,255,.13)}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .bar .spacer{flex:1}
 
-  .back{
-    display:block;width:auto;margin:-14px 0 18px -6px;
-    background:none;border:none;color:var(--muted);
-    font-family:inherit;font-size:13px;cursor:pointer;padding:6px;
-  }
-  .back:hover{color:var(--text)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.grid2{grid-template-columns:1fr}}
 
-  .steps{
-    text-align:left;font-size:13.5px;line-height:1.85;color:var(--muted);
-    margin:18px 0 20px;padding-left:20px;
+  textarea,input[type=text]{
+    width:100%;font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    font-size:13px;line-height:1.65;
+    background:var(--panel);color:var(--text);
+    border:1px solid var(--line);border-radius:11px;
+    padding:13px 14px;outline:none;resize:vertical;
+    transition:border-color .16s,box-shadow .16s;
   }
-  .steps li{margin-bottom:9px}
-  .steps li::marker{color:var(--muted);font-weight:600}
-  .steps b{color:var(--text);font-weight:600}
-  code{
-    font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-    font-size:12.5px;
-    background:rgba(255,255,255,.075);
-    padding:2px 6px;border-radius:5px;color:#9ecbff;
-  }
+  textarea{min-height:260px}
+  textarea:focus,input[type=text]:focus{border-color:rgba(76,141,255,.55);box-shadow:0 0 0 3px rgba(76,141,255,.12)}
+  textarea::placeholder,input::placeholder{color:#57606d}
+  textarea[readonly]{background:var(--panel2)}
 
-  .field{display:flex;gap:9px;margin-top:16px}
-  .field input{
-    flex:1;min-width:0;height:46px;padding:0 15px;
-    background:rgba(0,0,0,.35);
-    border:1px solid var(--line);border-radius:12px;
-    color:var(--text);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-    font-size:13.5px;outline:none;
-    transition:border-color .18s,box-shadow .18s;
-  }
-  .field input::placeholder{color:#5d6673;font-family:inherit}
-  .field input:focus{border-color:rgba(76,141,255,.6);box-shadow:0 0 0 3px rgba(76,141,255,.14)}
+  label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:600}
 
-  .err{color:var(--danger);font-size:13px;line-height:1.6;margin-top:12px;min-height:18px}
+  .msg{font-size:12.5px;line-height:1.6;margin-top:11px;min-height:18px;font-family:ui-monospace,Menlo,monospace}
+  .msg.ok{color:var(--green)}
+  .msg.err{color:var(--danger)}
+  .msg.warn{color:var(--warn)}
 
-  .avatar-ring{
-    width:88px;height:88px;margin:0 auto 18px;padding:3px;border-radius:50%;
-    background:conic-gradient(from 140deg,#4c8dff,#3fb950,#4c8dff);
-    box-shadow:0 14px 34px -12px rgba(76,141,255,.55);
-  }
-  .avatar-ring img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#11151c}
-
-  .handle{
-    display:inline-block;font-size:14px;color:var(--blue);
-    text-decoration:none;margin-top:2px;
-  }
-  .handle:hover{text-decoration:underline}
-  .bio{font-size:13.5px;line-height:1.65;color:var(--muted);margin:12px auto 0;max-width:400px}
-
-  .stats{
-    display:grid;grid-template-columns:repeat(3,1fr);
-    gap:1px;margin:24px 0 4px;
-    background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;
-  }
-  .stats div{background:#0d1117;padding:15px 8px}
-  .stats b{display:block;font-size:19px;font-weight:700;letter-spacing:-.01em}
-  .stats span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px}
-
-  .repos{margin-top:24px;text-align:left}
-  .repos-head{
-    font-size:11.5px;font-weight:600;letter-spacing:.06em;
-    color:var(--muted);text-transform:uppercase;margin-bottom:4px;
-  }
-  .repo{
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
-    padding:12px 2px;border-top:1px solid rgba(255,255,255,.055);
-    text-decoration:none;color:var(--text);
-    transition:padding-left .18s;
-  }
-  .repo:hover{padding-left:6px}
-  .repo-name{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .repo-meta{display:flex;align-items:center;gap:12px;flex:none;font-size:12px;color:var(--muted)}
-  .lang{width:8px;height:8px;border-radius:50%;background:#4c8dff;display:inline-block;margin-right:5px;vertical-align:middle}
-  .star{color:#e3b341;font-weight:600}
-  .empty{font-size:13px;color:var(--muted);padding:14px 2px 2px}
-
-  .spinner{
-    width:30px;height:30px;margin:8px auto 18px;
-    border:2.5px solid rgba(255,255,255,.12);
-    border-top-color:var(--blue);border-radius:50%;
-    animation:spin .75s linear infinite;
-  }
-  @keyframes spin{to{transform:rotate(360deg)}}
-  .muted{font-size:13.5px;color:var(--muted);line-height:1.7}
-
-  .err-icon{
-    width:46px;height:46px;margin:0 auto 16px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.32);
-    color:var(--danger);font-size:22px;font-weight:700;
+  select{
+    font-family:inherit;font-size:13px;
+    background:var(--panel);color:var(--text);
+    border:1px solid var(--line);border-radius:9px;
+    padding:9px 11px;outline:none;cursor:pointer;
   }
 
-  .foot{
-    font-size:11.5px;line-height:1.75;color:#5d6673;
-    text-align:center;margin-top:18px;padding:0 10px;
-  }
+  .hint{font-size:12px;color:#5d6673;line-height:1.7;margin-top:10px}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px;color:#9ecbff}
 
-  @media (max-width:520px){
-    .card{padding:36px 24px 32px;border-radius:20px}
-    h1{font-size:23px}
-    .stats b{font-size:17px}
-    .field{flex-direction:column}
-    .btn-mini{height:42px}
+  .uuid-list{display:grid;gap:7px;margin-top:6px}
+  .uuid-item{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    font-family:ui-monospace,Menlo,monospace;font-size:13px;
+    background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    padding:10px 13px;
+  }
+  .uuid-item button{
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-family:inherit;font-size:11.5px;padding:2px 6px;border-radius:5px;
+  }
+  .uuid-item button:hover{color:var(--text);background:rgba(255,255,255,.08)}
+
+  .mask{
+    position:fixed;inset:0;background:rgba(3,5,8,.72);backdrop-filter:blur(6px);
+    display:none;align-items:center;justify-content:center;z-index:50;padding:20px;
+  }
+  .mask.on{display:flex}
+  .dialog{
+    width:100%;max-width:430px;background:var(--panel2);
+    border:1px solid var(--line);border-radius:18px;padding:28px 26px;
+    box-shadow:0 30px 70px -20px rgba(0,0,0,.85);
+    animation:pop .24s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+  .dialog h3{font-size:16px;margin-bottom:9px}
+  .dialog p{font-size:12.5px;line-height:1.7;color:var(--muted)}
+  .dialog ol{font-size:12.5px;line-height:1.85;color:var(--muted);margin:13px 0 16px;padding-left:18px}
+  .dialog .row{display:flex;gap:8px;margin-top:12px}
+  .dialog .row input{flex:1}
+  .dialog .foot{display:flex;gap:8px;margin-top:16px}
+  .dialog .foot .btn{flex:1}
+
+  .foot-note{
+    margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    font-size:11.5px;color:#5d6673;line-height:1.8;text-align:center;
   }
 </style>
 </head>
@@ -203,336 +162,669 @@
 <div class="glow g1"></div>
 <div class="glow g2"></div>
 
-<main class="shell">
-  <section class="card">
-
-    <div class="view" id="v-loading">
-      <div class="spinner"></div>
-      <p class="muted">正在检查登录状态…</p>
-    </div>
-
-    <div class="view hide" id="v-login">
-      <div class="brand">
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       </div>
-      <h1>my-js-tool</h1>
-      <p class="lead">用你的 GitHub 账号验证身份。页面只读取公开资料和最近仓库，不会修改任何东西。</p>
-      <button class="btn btn-primary" id="btnLogin">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
-        使用 GitHub 登录
-      </button>
-    </div>
-
-    <div class="view hide" id="v-paste">
-      <button class="back" id="btnBack">← 返回</button>
-      <h2>三步完成验证</h2>
-      <ol class="steps">
-        <li>点下面的按钮，GitHub 会打开创建令牌页，权限已经预选 <code>read:user</code>。</li>
-        <li>滑到底点 <b>Generate token</b>，复制以 <code>ghp_</code> 开头的那串。</li>
-        <li>回到这里粘贴，点验证。</li>
-      </ol>
-      <a class="btn btn-ghost" id="btnCreate" target="_blank" rel="noopener">打开 GitHub 创建令牌 →</a>
-      <div class="field">
-        <input id="tokenInput" type="password" placeholder="粘贴你的令牌 ghp_…" autocomplete="off" spellcheck="false">
-        <button class="btn btn-mini" id="btnPaste">粘贴</button>
+      <div>
+        <h1>my-js-tool</h1>
+        <p class="tagline">纯前端开发者工具箱 · 所有计算都在你的浏览器里完成，没有一处上传</p>
       </div>
-      <button class="btn btn-primary" id="btnVerify">验证并登录</button>
-      <div class="err" id="pasteErr"></div>
     </div>
 
-    <div class="view hide" id="v-user">
-      <div class="avatar-ring"><img id="avatar" alt=""></div>
-      <h2 id="uName"></h2>
-      <a class="handle" id="uLogin" target="_blank" rel="noopener"></a>
-      <p class="bio hide" id="uBio"></p>
+    <div class="account" id="account"></div>
+  </header>
 
-      <div class="stats">
-        <div><b id="sRepos">–</b><span>公开仓库</span></div>
-        <div><b id="sFollowers">–</b><span>关注者</span></div>
-        <div><b id="sFollowing">–</b><span>正在关注</span></div>
+  <nav class="tabs">
+    <button data-tab="json" class="on">JSON</button>
+    <button data-tab="base64">Base64</button>
+    <button data-tab="url">URL 编解码</button>
+    <button data-tab="time">时间戳</button>
+    <button data-tab="uuid">UUID</button>
+  </nav>
+
+  <section class="pane on" id="pane-json">
+    <div class="bar">
+      <button class="btn btn-accent" id="btnFormat">格式化</button>
+      <button class="btn" id="btnMinify">压缩</button>
+      <button class="btn" id="btnEscape">转义成字符串</button>
+      <button class="btn" id="btnUnescape">反转义</button>
+      <div class="spacer"></div>
+      <select id="indent">
+        <option value="2">缩进 2 空格</option>
+        <option value="4">缩进 4 空格</option>
+        <option value="\t">Tab 缩进</option>
+      </select>
+      <button class="btn" id="btnCopyJson">复制结果</button>
+      <button class="btn" id="btnSample">放个示例</button>
+      <button class="btn" id="btnClearJson">清空</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="lbl">输入</label>
+        <textarea id="jsonIn" placeholder='粘贴 JSON，例如 {"name":"my-js-tool","tools":["json","base64"]}' spellcheck="false"></textarea>
       </div>
-
-      <div class="repos">
-        <div class="repos-head">最近更新的仓库</div>
-        <div id="repoList"></div>
+      <div>
+        <label class="lbl">结果</label>
+        <textarea id="jsonOut" readonly placeholder="格式化后的结果会出现在这里" spellcheck="false"></textarea>
       </div>
-
-      <button class="btn btn-ghost" id="btnLogout">退出登录</button>
     </div>
-
-    <div class="view hide" id="v-error">
-      <div class="err-icon">!</div>
-      <h2>出了点问题</h2>
-      <p class="muted" id="errMsg"></p>
-      <button class="btn btn-ghost" id="btnReset">重新开始</button>
-    </div>
-
+    <p class="msg" id="jsonMsg"></p>
   </section>
 
-  <p class="foot" id="foot"></p>
-</main>
+  <section class="pane" id="pane-base64">
+    <div class="bar">
+      <button class="btn btn-accent" id="btnB64Enc">编码</button>
+      <button class="btn" id="btnB64Dec">解码</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCopyB64">复制结果</button>
+      <button class="btn" id="btnClearB64">清空</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="lbl">原文</label>
+        <textarea id="b64In" placeholder="输入任意文本，中文也没问题" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label class="lbl">结果</label>
+        <textarea id="b64Out" readonly placeholder="编码或解码的结果" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <p class="msg" id="b64Msg"></p>
+    <p class="hint">用 TextEncoder 按 UTF-8 处理，所以中文、emoji 都不会乱码，比直接 <code>btoa</code> 稳。</p>
+  </section>
+
+  <section class="pane" id="pane-url">
+    <div class="bar">
+      <button class="btn btn-accent" id="btnUrlEnc">encodeURIComponent</button>
+      <button class="btn" id="btnUrlDec">decodeURIComponent</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCopyUrl">复制结果</button>
+      <button class="btn" id="btnClearUrl">清空</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="lbl">原文</label>
+        <textarea id="urlIn" placeholder="https://example.com/search?q=你好 世界" spellcheck="false"></textarea>
+      </div>
+      <div>
+        <label class="lbl">结果</label>
+        <textarea id="urlOut" readonly placeholder="编码或解码的结果" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <p class="msg" id="urlMsg"></p>
+    <p class="hint">用来处理 query 参数最合适：<code>encodeURIComponent</code> 会把 <code>&amp; = ? #</code> 一起转义，拼参数不会串。</p>
+  </section>
+
+  <section class="pane" id="pane-time">
+    <div class="bar">
+      <button class="btn btn-accent" id="btnNow">取当前时间戳</button>
+      <button class="btn" id="btnToDate">时间戳 → 日期</button>
+      <button class="btn" id="btnToTs">日期 → 时间戳</button>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCopyTime">复制结果</button>
+    </div>
+    <div class="grid2">
+      <div>
+        <label class="lbl">时间戳 / 日期字符串</label>
+        <input type="text" id="timeIn" placeholder="1700000000 或 2026-12-27 10:00:00" spellcheck="false">
+      </div>
+      <div>
+        <label class="lbl">结果</label>
+        <textarea id="timeOut" readonly placeholder="转换结果" style="min-height:150px" spellcheck="false"></textarea>
+      </div>
+    </div>
+    <p class="msg" id="timeMsg"></p>
+    <p class="hint">自动识别 10 位（秒）和 13 位（毫秒），同时给出 UTC 和本地时间，方便对时区。</p>
+  </section>
+
+  <section class="pane" id="pane-uuid">
+    <div class="bar">
+      <button class="btn btn-accent" id="btnGenUuid">生成 UUID</button>
+      <select id="uuidCount">
+        <option value="1">1 个</option>
+        <option value="5" selected>5 个</option>
+        <option value="10">10 个</option>
+        <option value="20">20 个</option>
+      </select>
+      <div class="spacer"></div>
+      <button class="btn" id="btnCopyAllUuid">全部复制</button>
+      <button class="btn" id="btnClearUuid">清空</button>
+    </div>
+    <div class="msg" id="uuidMsg"></div>
+    <div class="uuid-list" id="uuidList"></div>
+    <p class="hint">用 <code>crypto.randomUUID()</code>，走的是浏览器的加密安全随机源；老浏览器自动退回 <code>getRandomValues</code> 实现。</p>
+  </section>
+
+  <p class="foot-note">
+    my-js-tool · 纯静态单页，无后端、无埋点、无外部请求<br>
+    页面本身就是一个可以直接读的例子：所有逻辑都是原生 JavaScript，没有框架和构建步骤
+  </p>
+</div>
+
+<div class="mask" id="mask">
+  <div class="dialog" id="dialog"></div>
+</div>
 
 <script>
 (function () {
   'use strict';
 
-  /* ==============================================================
-     配置
-     --------------------------------------------------------------
-     OAUTH_BACKEND 留空 → 纯静态令牌模式，不需要任何服务器。
-     OAUTH_BACKEND 填地址 → 标准 OAuth 模式，需要 api/ 那套跑起来。
-     ============================================================== */
-  var OAUTH_BACKEND = '';
-
   var K_TOKEN = 'mjt_gh_token';
-  var K_JWT = 'mjt_jwt';
-  var CREATE_URL = 'https://github.com/settings/tokens/new?scopes=read:user&description=my-js-tool';
-
   function $(id) { return document.getElementById(id); }
 
-  var views = {
-    loading: $('v-loading'),
-    login: $('v-login'),
-    paste: $('v-paste'),
-    user: $('v-user'),
-    error: $('v-error')
-  };
+  function msg(el, text, type) {
+    el.textContent = text || '';
+    el.className = 'msg' + (type ? ' ' + type : '');
+  }
 
-  function show(name) {
-    for (var k in views) {
-      if (views.hasOwnProperty(k)) views[k].classList.toggle('hide', k !== name);
+  function copy(text, el) {
+    if (!text) { msg(el, '没有可复制的内容', 'warn'); return; }
+    var done = function () { msg(el, '已复制到剪贴板', 'ok'); };
+    var fail = function () { msg(el, '复制失败，请手动选中', 'err'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fail);
+    } else {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { fail(); }
+      document.body.removeChild(ta);
     }
   }
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  /* 标签页 */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('nav.tabs button'));
+  tabs.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      tabs.forEach(function (b) { b.classList.toggle('on', b === btn); });
+      Array.prototype.slice.call(document.querySelectorAll('section.pane')).forEach(function (p) {
+        p.classList.toggle('on', p.id === 'pane-' + btn.dataset.tab);
+      });
     });
+  });
+
+  /* JSON */
+  var jsonIn = $('jsonIn'), jsonOut = $('jsonOut'), jsonMsg = $('jsonMsg');
+
+  function locate(text, err) {
+    var m = /position\s+(\d+)/i.exec(err);
+    if (!m) return '';
+    var pos = parseInt(m[1], 10);
+    if (isNaN(pos)) return '';
+    var before = text.slice(0, pos);
+    var line = before.split('\n').length;
+    var col = pos - before.lastIndexOf('\n');
+    return '（第 ' + line + ' 行第 ' + col + ' 列附近）';
   }
 
-  function fmtNum(n) {
-    if (n == null) return '–';
-    n = Number(n);
-    if (!isFinite(n)) return '–';
-    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
-    if (n >= 10000) return Math.round(n / 1000) + 'k';
-    if (n >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-    return String(n);
+  function parseJson() {
+    var raw = jsonIn.value.trim();
+    if (!raw) { msg(jsonMsg, '先粘一段 JSON 进来', 'warn'); return null; }
+    try {
+      return JSON.parse(raw);
+    } catch (e) {
+      msg(jsonMsg, '解析失败：' + e.message + locate(raw, e.message), 'err');
+      return null;
+    }
   }
 
-  function ghGet(url, token) {
-    return fetch(url, {
-      headers: {
-        Authorization: 'Bearer ' + token,
-        Accept: 'application/vnd.github+json'
+  function showJson(data) {
+    var indent = $('indent').value;
+    var step = indent === '\\t' ? '\t' : Number(indent);
+    jsonOut.value = JSON.stringify(data, null, step);
+    var keys = 0, depth = 0;
+    (function walk(v, d) {
+      if (d > depth) depth = d;
+      if (Array.isArray(v)) v.forEach(function (x) { walk(x, d + 1); });
+      else if (v && typeof v === 'object') {
+        Object.keys(v).forEach(function (k) { keys++; walk(v[k], d + 1); });
       }
+    })(data, 0);
+    msg(jsonMsg, '✓ JSON 合法 · 顶层类型 ' + (Array.isArray(data) ? 'Array' : typeof data) +
+      ' · ' + keys + ' 个键 · 最大嵌套 ' + depth + ' 层', 'ok');
+  }
+
+  $('btnFormat').addEventListener('click', function () {
+    var d = parseJson();
+    if (d !== null) showJson(d);
+  });
+
+  $('btnMinify').addEventListener('click', function () {
+    var d = parseJson();
+    if (d === null) return;
+    jsonOut.value = JSON.stringify(d);
+    var saved = jsonIn.value.length - jsonOut.value.length;
+    msg(jsonMsg, '已压缩，省掉 ' + saved + ' 个字符', 'ok');
+  });
+
+  $('btnEscape').addEventListener('click', function () {
+    var raw = jsonIn.value.trim();
+    if (!raw) { msg(jsonMsg, '先粘一段 JSON 进来', 'warn'); return; }
+    jsonOut.value = JSON.stringify(raw);
+    msg(jsonMsg, '已转义成字符串字面量，可以直接塞进 JS 代码里', 'ok');
+  });
+
+  $('btnUnescape').addEventListener('click', function () {
+    var raw = jsonIn.value.trim();
+    if (!raw) { msg(jsonMsg, '先粘一段字符串进来', 'warn'); return; }
+    try {
+      var s = JSON.parse(raw);
+      if (typeof s !== 'string') throw new Error('不是一个字符串字面量');
+      jsonOut.value = s;
+      msg(jsonMsg, '已还原', 'ok');
+    } catch (e) {
+      msg(jsonMsg, '反转义失败：' + e.message, 'err');
+    }
+  });
+
+  $('btnCopyJson').addEventListener('click', function () { copy(jsonOut.value, jsonMsg); });
+
+  $('btnClearJson').addEventListener('click', function () {
+    jsonIn.value = ''; jsonOut.value = ''; msg(jsonMsg, '');
+  });
+
+  $('btnSample').addEventListener('click', function () {
+    jsonIn.value = JSON.stringify({
+      name: 'my-js-tool',
+      version: '1.0.0',
+      tools: ['json', 'base64', 'url', 'timestamp', 'uuid'],
+      runtime: { backend: false, build: false, deps: 0 },
+      author: { github: 'JoeyElren' }
+    }, null, 2);
+    msg(jsonMsg, '', '');
+  });
+
+  $('indent').addEventListener('change', function () {
+    if (!jsonOut.value) return;
+    var d = parseJson();
+    if (d !== null) showJson(d);
+  });
+
+  /* Base64 */
+  var b64In = $('b64In'), b64Out = $('b64Out'), b64Msg = $('b64Msg');
+
+  function utf8ToB64(str) {
+    var bytes = new TextEncoder().encode(str);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64ToUtf8(b64) {
+    var bin = atob(b64.replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  $('btnB64Enc').addEventListener('click', function () {
+    if (!b64In.value) { msg(b64Msg, '先输入内容', 'warn'); return; }
+    try {
+      b64Out.value = utf8ToB64(b64In.value);
+      msg(b64Msg, '已按 UTF-8 编码', 'ok');
+    } catch (e) { msg(b64Msg, '编码失败：' + e.message, 'err'); }
+  });
+
+  $('btnB64Dec').addEventListener('click', function () {
+    if (!b64In.value) { msg(b64Msg, '先输入内容', 'warn'); return; }
+    try {
+      b64Out.value = b64ToUtf8(b64In.value);
+      msg(b64Msg, '已解码', 'ok');
+    } catch (e) { msg(b64Msg, '解码失败：不是合法的 Base64', 'err'); }
+  });
+
+  $('btnCopyB64').addEventListener('click', function () { copy(b64Out.value, b64Msg); });
+  $('btnClearB64').addEventListener('click', function () {
+    b64In.value = ''; b64Out.value = ''; msg(b64Msg, '');
+  });
+
+  /* URL */
+  var urlIn = $('urlIn'), urlOut = $('urlOut'), urlMsg = $('urlMsg');
+
+  $('btnUrlEnc').addEventListener('click', function () {
+    if (!urlIn.value) { msg(urlMsg, '先输入内容', 'warn'); return; }
+    urlOut.value = encodeURIComponent(urlIn.value);
+    msg(urlMsg, '已编码', 'ok');
+  });
+
+  $('btnUrlDec').addEventListener('click', function () {
+    if (!urlIn.value) { msg(urlMsg, '先输入内容', 'warn'); return; }
+    try {
+      urlOut.value = decodeURIComponent(urlIn.value);
+      msg(urlMsg, '已解码', 'ok');
+    } catch (e) { msg(urlMsg, '解码失败：' + e.message, 'err'); }
+  });
+
+  $('btnCopyUrl').addEventListener('click', function () { copy(urlOut.value, urlMsg); });
+  $('btnClearUrl').addEventListener('click', function () {
+    urlIn.value = ''; urlOut.value = ''; msg(urlMsg, '');
+  });
+
+  /* 时间戳 */
+  var timeIn = $('timeIn'), timeOut = $('timeOut'), timeMsg = $('timeMsg');
+
+  function pad(n, w) {
+    var s = String(Math.abs(n));
+    while (s.length < (w || 2)) s = '0' + s;
+    return (n < 0 ? '-' : '') + s;
+  }
+
+  function fmt(d) {
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' +
+      pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+  }
+
+  $('btnNow').addEventListener('click', function () {
+    var now = Date.now();
+    timeIn.value = String(Math.floor(now / 1000));
+    timeOut.value =
+      '秒级（10 位）: ' + Math.floor(now / 1000) + '\n' +
+      '毫秒级（13 位）: ' + now + '\n' +
+      '本地时间: ' + fmt(new Date(now)) + '\n' +
+      'ISO 8601: ' + new Date(now).toISOString();
+    msg(timeMsg, '已取当前时间', 'ok');
+  });
+
+  $('btnToDate').addEventListener('click', function () {
+    var v = timeIn.value.trim();
+    if (!v) { msg(timeMsg, '先输入时间戳', 'warn'); return; }
+    if (!/^-?\d+$/.test(v)) { msg(timeMsg, '时间戳只能是数字', 'err'); return; }
+
+    var n = Number(v);
+    var isMs = v.replace('-', '').length >= 13;
+    var d = new Date(isMs ? n : n * 1000);
+
+    if (isNaN(d.getTime())) { msg(timeMsg, '这个时间戳超出范围了', 'err'); return; }
+
+    timeOut.value =
+      '本地时间: ' + fmt(d) + '\n' +
+      'UTC 时间: ' + d.toISOString() + '\n' +
+      '日期部分: ' + d.toLocaleDateString('zh-CN') + '\n' +
+      '解读为: ' + (isMs ? '毫秒级' : '秒级');
+    msg(timeMsg, '已转换', 'ok');
+  });
+
+  $('btnToTs').addEventListener('click', function () {
+    var v = timeIn.value.trim();
+    if (!v) { msg(timeMsg, '先输入日期', 'warn'); return; }
+
+    var d = new Date(v.replace(/-/g, '/'));
+    if (isNaN(d.getTime())) d = new Date(v);
+    if (isNaN(d.getTime())) { msg(timeMsg, '认不出这个日期，试试 2026-12-27 10:00:00', 'err'); return; }
+
+    timeOut.value =
+      '秒级（10 位）: ' + Math.floor(d.getTime() / 1000) + '\n' +
+      '毫秒级（13 位）: ' + d.getTime() + '\n' +
+      '按本地时区解析为: ' + fmt(d);
+    msg(timeMsg, '已转换', 'ok');
+  });
+
+  $('btnCopyTime').addEventListener('click', function () { copy(timeOut.value, timeMsg); });
+
+  /* UUID */
+  var uuidList = $('uuidList'), uuidMsg = $('uuidMsg');
+
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) {
+      try { return crypto.randomUUID(); } catch (e) { /* 非安全上下文退回 */ }
+    }
+    var b = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    var h = [];
+    for (var j = 0; j < 16; j++) h.push((b[j] + 0x100).toString(16).slice(1));
+    return h.slice(0, 4).join('') + '-' + h.slice(4, 6).join('') + '-' + h.slice(6, 8).join('') +
+      '-' + h.slice(8, 10).join('') + '-' + h.slice(10, 16).join('');
+  }
+
+  function addUuid() {
+    var id = uuid();
+    var row = document.createElement('div');
+    row.className = 'uuid-item';
+
+    var span = document.createElement('span');
+    span.textContent = id;
+
+    var btn = document.createElement('button');
+    btn.textContent = '复制';
+    btn.addEventListener('click', function () { copy(id, uuidMsg); });
+
+    row.appendChild(span);
+    row.appendChild(btn);
+    uuidList.appendChild(row);
+  }
+
+  $('btnGenUuid').addEventListener('click', function () {
+    var n = Number($('uuidCount').value) || 1;
+    for (var i = 0; i < n; i++) addUuid();
+    msg(uuidMsg, '已生成 ' + n + ' 个', 'ok');
+  });
+
+  $('btnCopyAllUuid').addEventListener('click', function () {
+    var all = Array.prototype.slice.call(uuidList.querySelectorAll('.uuid-item span'))
+      .map(function (s) { return s.textContent; });
+    copy(all.join('\n'), uuidMsg);
+  });
+
+  $('btnClearUuid').addEventListener('click', function () {
+    uuidList.innerHTML = '';
+    msg(uuidMsg, '');
+  });
+
+  /* GitHub 登录 */
+  var mask = $('mask'), dialog = $('dialog'), account = $('account');
+
+  function ghProfile(token) {
+    return fetch('https://api.github.com/user', {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }
     }).then(function (r) {
       if (r.status === 401) throw new Error('令牌无效或已被撤销');
-      if (r.status === 403) throw new Error('GitHub 拒绝了请求，可能权限不足或触发限流');
-      if (r.status === 404) throw new Error('GitHub 返回 404');
       if (!r.ok) throw new Error('GitHub 返回 ' + r.status);
       return r.json();
     });
   }
 
-  function fetchProfile(token) {
-    return ghGet('https://api.github.com/user', token).then(function (user) {
-      return ghGet('https://api.github.com/user/repos?per_page=100&sort=pushed', token)
-        .then(function (list) {
-          var repos = Array.isArray(list) ? list : [];
-          repos = repos
-            .filter(function (r) { return !r.fork; })
-            .sort(function (a, b) { return new Date(b.pushed_at) - new Date(a.pushed_at); })
-            .slice(0, 5);
-          return { user: user, repos: repos };
-        })
-        .catch(function () {
-          return { user: user, repos: [] };
-        });
-    });
-  }
+  function renderSignedIn(user) {
+    account.innerHTML = '';
+    var who = document.createElement('div');
+    who.className = 'who';
 
-  function renderUser(user, repos) {
-    $('avatar').src = user.avatar_url;
-    $('avatar').alt = user.login || 'avatar';
-    $('uName').textContent = user.name || user.login;
-    $('uLogin').textContent = '@' + user.login;
-    $('uLogin').href = user.html_url;
+    var img = document.createElement('img');
+    img.src = user.avatar_url;
+    img.alt = user.login;
 
-    var bio = $('uBio');
-    bio.textContent = user.bio || '';
-    bio.classList.toggle('hide', !user.bio);
+    var span = document.createElement('span');
+    span.textContent = '@' + user.login;
 
-    $('sRepos').textContent = fmtNum(user.public_repos);
-    $('sFollowers').textContent = fmtNum(user.followers);
-    $('sFollowing').textContent = fmtNum(user.following);
+    who.appendChild(img);
+    who.appendChild(span);
 
-    var box = $('repoList');
-    if (!repos || !repos.length) {
-      box.innerHTML = '<p class="empty">还没有公开仓库</p>';
-    } else {
-      box.innerHTML = repos.map(function (r) {
-        return '<a class="repo" href="' + esc(r.html_url) + '" target="_blank" rel="noopener">' +
-          '<span class="repo-name">' + esc(r.name) + '</span>' +
-          '<span class="repo-meta">' +
-          (r.language ? '<span><i class="lang"></i>' + esc(r.language) + '</span>' : '') +
-          '<span class="star">★ ' + fmtNum(r.stargazers_count || 0) + '</span>' +
-          '</span></a>';
-      }).join('');
-    }
+    var gistBtn = document.createElement('button');
+    gistBtn.className = 'btn';
+    gistBtn.textContent = '读我的 Gist';
+    gistBtn.addEventListener('click', openGistPicker);
 
-    show('user');
-  }
-
-  function fail(msg) {
-    $('errMsg').textContent = msg || '未知错误';
-    show('error');
-  }
-
-  function boot() {
-    $('foot').textContent = OAUTH_BACKEND
-      ? '标准 OAuth 模式 · 令牌交换由你自己的后端完成'
-      : '令牌只存在当前标签页里，关闭即失效，不会经过任何服务器';
-
-    if (OAUTH_BACKEND) return bootOAuth();
-
-    var saved = sessionStorage.getItem(K_TOKEN);
-    if (!saved) return show('login');
-
-    fetchProfile(saved).then(function (d) {
-      renderUser(d.user, d.repos);
-    }).catch(function () {
+    var out = document.createElement('button');
+    out.className = 'btn';
+    out.textContent = '退出';
+    out.addEventListener('click', function () {
       sessionStorage.removeItem(K_TOKEN);
-      show('login');
+      renderSignedOut();
+      msg(jsonMsg, '已退出登录', '');
     });
+
+    account.appendChild(who);
+    account.appendChild(gistBtn);
+    account.appendChild(out);
   }
 
-  function bootOAuth() {
-    var url = new URL(location.href);
-    var ticket = url.searchParams.get('ticket');
+  function renderSignedOut() {
+    account.innerHTML = '';
+    var btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg> GitHub 登录';
+    btn.addEventListener('click', openSignIn);
+    account.appendChild(btn);
+  }
 
-    if (ticket) {
-      url.searchParams.delete('ticket');
-      history.replaceState({}, '', url.pathname + url.search + url.hash);
+  function closeDialog() {
+    mask.classList.remove('on');
+    dialog.innerHTML = '';
+  }
 
-      fetch(OAUTH_BACKEND + '/api/session', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ticket: ticket })
-      }).then(function (r) {
-        return r.json().then(function (d) {
-          if (!r.ok) throw new Error(d.error || '登录失败');
-          return d;
-        });
-      }).then(function (d) {
-        localStorage.setItem(K_JWT, d.token);
-        renderUser(d.user, d.repos || []);
-      }).catch(function (e) {
-        fail(e.message);
+  mask.addEventListener('click', function (e) {
+    if (e.target === mask) closeDialog();
+  });
+
+  function openSignIn() {
+    dialog.innerHTML =
+      '<h3>用 GitHub 登录</h3>' +
+      '<p>登录后可以读取你公开 Gist 里的 JSON 文件，直接扔进格式化工具。令牌只存在这个标签页里，关掉就没了。</p>' +
+      '<ol>' +
+      '<li>点下面按钮，GitHub 打开创建令牌页，权限已预选 read:user</li>' +
+      '<li>滑到底点 Generate token，复制 ghp_ 开头那串</li>' +
+      '<li>回来粘贴，点验证</li>' +
+      '</ol>' +
+      '<div class="row">' +
+      '<input type="password" id="dlgToken" placeholder="粘贴令牌 ghp_…" autocomplete="off">' +
+      '<button class="btn" id="dlgPaste">粘贴</button>' +
+      '</div>' +
+      '<div class="msg" id="dlgMsg"></div>' +
+      '<div class="foot">' +
+      '<button class="btn" id="dlgCreate">去 GitHub 创建</button>' +
+      '<button class="btn btn-accent" id="dlgVerify">验证</button>' +
+      '</div>';
+
+    var dlgMsg = $('dlgMsg');
+
+    $('dlgCreate').addEventListener('click', function () {
+      window.open('https://github.com/settings/tokens/new?scopes=read:user&description=my-js-tool', '_blank', 'noopener');
+    });
+
+    $('dlgPaste').addEventListener('click', function () {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        msg(dlgMsg, '浏览器不允许读剪贴板，手动粘贴一下', 'warn');
+        return;
+      }
+      navigator.clipboard.readText().then(function (t) {
+        if (t) $('dlgToken').value = t.trim();
+        else msg(dlgMsg, '剪贴板是空的', 'warn');
+      }).catch(function () {
+        msg(dlgMsg, '没有剪贴板权限，手动粘贴', 'warn');
       });
-      return;
-    }
+    });
 
-    var jwt = localStorage.getItem(K_JWT);
-    if (!jwt) return show('login');
+    $('dlgVerify').addEventListener('click', function () {
+      var token = $('dlgToken').value.trim();
+      if (!token) { msg(dlgMsg, '先粘贴令牌', 'warn'); return; }
 
-    fetch(OAUTH_BACKEND + '/api/me', {
-      headers: { Authorization: 'Bearer ' + jwt }
+      var btn = $('dlgVerify');
+      btn.disabled = true;
+      btn.textContent = '验证中…';
+
+      ghProfile(token).then(function (user) {
+        sessionStorage.setItem(K_TOKEN, token);
+        renderSignedIn(user);
+        closeDialog();
+        msg(jsonMsg, '已登录为 @' + user.login + '，可以读你的 Gist 了', 'ok');
+      }).catch(function (e) {
+        msg(dlgMsg, e.message, 'err');
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = '验证';
+      });
+    });
+
+    mask.classList.add('on');
+    var input = $('dlgToken');
+    if (input) input.focus();
+  }
+
+  function openGistPicker() {
+    var token = sessionStorage.getItem(K_TOKEN);
+    if (!token) { openSignIn(); return; }
+
+    dialog.innerHTML =
+      '<h3>你最近的 Gist</h3>' +
+      '<p>挑一个带 .json 文件的 Gist，直接载入格式化工具。</p>' +
+      '<div id="gistList" class="uuid-list" style="margin-top:14px"><div class="msg">加载中…</div></div>' +
+      '<div class="foot"><button class="btn" id="dlgClose">关闭</button></div>';
+
+    $('dlgClose').addEventListener('click', closeDialog);
+    mask.classList.add('on');
+
+    var list = $('gistList');
+
+    fetch('https://api.github.com/gists?per_page=30', {
+      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }
     }).then(function (r) {
-      if (r.status === 401) {
-        localStorage.removeItem(K_JWT);
-        show('login');
-        throw new Error('__logged_out__');
-      }
+      if (!r.ok) throw new Error('读取 Gist 失败：' + r.status);
       return r.json();
-    }).then(function (d) {
-      renderUser(d.user, d.repos || []);
-    }).catch(function (e) {
-      if (e.message !== '__logged_out__') {
-        localStorage.removeItem(K_JWT);
-        show('login');
+    }).then(function (gists) {
+      list.innerHTML = '';
+      var usable = (Array.isArray(gists) ? gists : []).filter(function (g) {
+        return g.files && Object.keys(g.files).some(function (k) { return /\.json$/i.test(k); });
+      });
+
+      if (!usable.length) {
+        list.innerHTML = '<div class="msg">没有找到含 .json 文件的公开 Gist</div>';
+        return;
       }
+
+      usable.forEach(function (g) {
+        var fileName = Object.keys(g.files).filter(function (k) { return /\.json$/i.test(k); })[0];
+        var row = document.createElement('div');
+        row.className = 'uuid-item';
+
+        var span = document.createElement('span');
+        span.textContent = g.description || fileName;
+        span.style.fontFamily = 'inherit';
+
+        var btn = document.createElement('button');
+        btn.textContent = '载入';
+        btn.addEventListener('click', function () {
+          var file = g.files[fileName];
+          var load = file.truncated && file.raw_url
+            ? fetch(file.raw_url).then(function (r) { return r.text(); })
+            : Promise.resolve(file.content);
+
+          load.then(function (text) {
+            jsonIn.value = text;
+            closeDialog();
+            document.querySelector('nav.tabs button[data-tab="json"]').click();
+            var d = parseJson();
+            if (d !== null) showJson(d);
+          }).catch(function (e) {
+            msg(jsonMsg, '载入失败：' + e.message, 'err');
+          });
+        });
+
+        row.appendChild(span);
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+    }).catch(function (e) {
+      list.innerHTML = '<div class="msg">' + e.message + '</div>';
     });
   }
 
-  $('btnLogin').addEventListener('click', function () {
-    if (OAUTH_BACKEND) {
-      location.href = OAUTH_BACKEND + '/auth/github';
-      return;
-    }
-    $('pasteErr').textContent = '';
-    window.open(CREATE_URL, '_blank', 'noopener');
-    show('paste');
-  });
-
-  $('btnBack').addEventListener('click', function () { show('login'); });
-
-  $('btnCreate').addEventListener('click', function (e) {
-    e.preventDefault();
-    window.open(CREATE_URL, '_blank', 'noopener');
-  });
-
-  $('btnPaste').addEventListener('click', function () {
-    var err = $('pasteErr');
-    err.textContent = '';
-    if (!navigator.clipboard || !navigator.clipboard.readText) {
-      err.textContent = '浏览器不支持读取剪贴板，请手动粘贴';
-      return;
-    }
-    navigator.clipboard.readText().then(function (t) {
-      if (t) {
-        $('tokenInput').value = t.trim();
-      } else {
-        err.textContent = '剪贴板是空的';
-      }
-    }).catch(function () {
-      err.textContent = '没有剪贴板权限，请手动粘贴（Ctrl+V）';
+  /* 启动 */
+  var saved = sessionStorage.getItem(K_TOKEN);
+  if (saved) {
+    ghProfile(saved).then(renderSignedIn).catch(function () {
+      sessionStorage.removeItem(K_TOKEN);
+      renderSignedOut();
     });
-  });
-
-  $('btnVerify').addEventListener('click', function () {
-    var token = $('tokenInput').value.trim();
-    var err = $('pasteErr');
-    var btn = $('btnVerify');
-    err.textContent = '';
-
-    if (!token) {
-      err.textContent = '先粘贴令牌';
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = '验证中…';
-
-    fetchProfile(token).then(function (d) {
-      sessionStorage.setItem(K_TOKEN, token);
-      renderUser(d.user, d.repos);
-    }).catch(function (e) {
-      err.textContent = e.message;
-    }).then(function () {
-      btn.disabled = false;
-      btn.textContent = '验证并登录';
-    });
-  });
-
-  $('btnLogout').addEventListener('click', function () {
-    sessionStorage.removeItem(K_TOKEN);
-    localStorage.removeItem(K_JWT);
-    $('tokenInput').value = '';
-    show('login');
-  });
-
-  $('btnReset').addEventListener('click', function () {
-    sessionStorage.removeItem(K_TOKEN);
-    localStorage.removeItem(K_JWT);
-    location.reload();
-  });
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
   } else {
-    boot();
+    renderSignedOut();
   }
+
+  document.querySelector('nav.tabs button[data-tab="json"]').click();
 })();
 </script>
 </body>
